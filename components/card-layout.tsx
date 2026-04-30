@@ -11,6 +11,8 @@ interface CardLayoutProps {
     }
 }
 export const CardLayout = ({ card }: CardLayoutProps) => {
+
+
    return ( <View style={styles.card}>
         {/* card header */}
         <View style={styles.cardHeader}>
@@ -22,11 +24,11 @@ export const CardLayout = ({ card }: CardLayoutProps) => {
                 <Text style={styles.badgeText}>{card.badge}</Text>
             </View>
         </View>
+     
         {/* card content */}
         <View >
             <Text style={styles.cardContentText}>{card.content}</Text>
         </View>
-
         {/* card progress */}
         <View style={styles.cardProgressContainer}>
             <View style={styles.cardProgressBar} />

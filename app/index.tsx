@@ -1,212 +1,296 @@
-import { CardLayout } from "@/components";
-import React from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { Button } from "@/components";
+import React, { useEffect, useState } from "react";
+import {
+  ActivityIndicator,
+  FlatList,
+  Image,
+  ListRenderItem,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-const stats = [
-  { label: "Balance", value: "$12.8k", color: "#2563eb" },
-  { label: "Tasks", value: "24", color: "#16a34a" },
-  { label: "Growth", value: "+18%", color: "#f97316" },
-];
-const cardArray = [
-  { title: "Today", subtitle: "Real Layout Example", badge: "Live", content: "A Clean Card Layout made for React Native ,Quik Start and one main card", progress: 80, footerText: "Weekly Progress", footerValue: "80%" },
-  { title: "Tomorrow", subtitle: "Another Card Example", badge: "Upcoming", content: "This is another card example to demonstrate the reusability of the card component.", progress: 50, footerText: "Monthly Progress", footerValue: "50%" },
-  { title: "This Week 1", subtitle: "Weekly Overview", badge: "Summary", content: "A summary of the week's activities and progress in a clean card layout.", progress: 70, footerText: "Overall Progress", footerValue: "70%" },
-  { title: "This Week 2", subtitle: "Detailed Card Example", badge: "Details", content: "A detailed card layout example showcasing various elements and styling options.", progress: 90, footerText: "Completion Rate", footerValue: "90%" },
-];
+type Product = {
+  id: number;
+  title: string;
+  description: string;
+  price: number;
+  rating: number;
+  category: string;
+  thumbnail: string;
+};
+
+type ProductsResponse = {
+  products: Product[];
+};
+
+const API_URL = "https://dummyjson.com/products?limit=10000";
+
 export default function App() {
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+const [productName ,setProductName]=useState("");
+  const getProducts = async () => {
+    try {
+      const response = await fetch(API_URL);
+      const data: ProductsResponse = await response.json();
+      setProducts(data.products);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    getProducts();
+  }, []);
+
+
+
+  if (loading) {
+    return (
+      <SafeAreaView style={styles.centerScreen}>
+        <ActivityIndicator color="#2563eb" size="large" />
+        <Text style={styles.loadingText}>Loading products...</Text>
+      </SafeAreaView>
+    );
+  }
+
+  const renderProduct: ListRenderItem<Product> = ({ item, index }) => {
+    return (
+      <View key={index} style={styles.card}>
+        <Image source={{ uri: item.thumbnail }} style={styles.productImage} />
+        <View style={styles.cardTop}>
+          <Text style={styles.postNumber}>#{item.id}</Text>
+          <Text style={styles.userId}>{item.category}</Text>
+        </View>
+        <Text style={styles.cardTitle}>{item.title}</Text>
+        <Text style={styles.cardBody}>{item.description}</Text>
+
+        <View style={styles.priceRow}>
+          <Text style={styles.price}>${item.price}</Text>
+          <Text style={styles.rating}> {item.rating}</Text>
+        </View>
+      </View>
+    )
+  }
+
+  const NoProducts = () => {
+    return <View style={styles.centerScreen}>
+      <Text style={styles.emptyText}>No products found..</Text>
+      <Button title="Retry" onClick={getProducts} variant="outline" />
+    </View>
+  }
+  const ListHeader = ({ total }: { total: number }) => {
+    return <View style={styles.header}>
+      <View>
+        <Text style={styles.eyebrow}>Our Products</Text>
+        <Text style={styles.title}>Explore</Text>
+      </View>
+      <View style={styles.totalBadge}>
+        <Text style={styles.totalText}>{total} items</Text>
+      </View>
+    </View>
+  }
+
+  const searchProduct=(text:any)=> {
+    setProductName(text)
+    if(!text)
+
+     return null
+    
+ 
+    
+    const fillterProduct =products.filter((product) =>
+      product.title.toLowerCase().includes(text.toLowerCase())
+    );
+
+    setProducts(fillterProduct)
+
+
+  }
+
   return (
     <SafeAreaView style={styles.screen}>
-   
-        {/* Header */}
-        <View style={styles.header}>
-          <View >
-            <Text style={styles.greeting}>Good Morning</Text>
-            <Text style={styles.title}>Dashboard</Text>
-          </View>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>M</Text>
-          </View>
-        </View>
-        {/* Stats Cards */}
-        <View style={styles.statsRow}>
-          {
-            stats.map((item, index) => (
-              <View key={index} style={styles.statCard}>
-                <View style={[styles.statDot, { backgroundColor: item.color }]} />
-                <Text style={styles.statValue}>{item.value}</Text>
-                <Text style={styles.statLabel}>{item.label}</Text>
+      <StatusBar barStyle="dark-content" backgroundColor="#111827" />
+      <ListHeader total={products.length} />
+      <TextInput value={productName} onChangeText={searchProduct} style={styles.searchInput} placeholder="Search Products..."/>
+      <FlatList
+        data={products}
+        renderItem={renderProduct}
+        keyExtractor={(item) => item.id.toString()}
+        contentContainerStyle={styles.listContent}
+         horizontal={true}
+          showsHorizontalScrollIndicator={false}
+        ItemSeparatorComponent={() => <View style={styles.separator} />}
+        initialNumToRender={50}
+        ListEmptyComponent={<NoProducts />}
+        // ListHeaderComponent={}
+        ListFooterComponent={<Text style={styles.footerText}>End of the list</Text>}
 
-              </View>
+      />
 
-            ))
-          }
-        </View>
-        {/* card */}
-           <ScrollView contentContainerStyle={styles.content}>
-        {
-          cardArray.map((card, index) => (
-            <CardLayout key={index} card={card} />
-          ))
-        }
 
-      </ScrollView>
+
+
     </SafeAreaView>
   );
 }
 
+
+
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: "#f4f7fb",
+    backgroundColor: "#eef6ff",
   },
-  content: {
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 20,
-    gap: 18,
-  },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
+  centerScreen: {
     alignItems: "center",
-    paddingHorizontal: 16,
-    paddingTop: 12,
-  },
-  greeting: {
-    fontSize: 15,
-    color: "gray",
-    fontWeight: "600",
-  },
-  title: {
-    fontSize: 32,
-    fontWeight: "bold",
-    marginTop: 4,
-  },
-  avatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 20,
-    backgroundColor: "#0f172a",
+    backgroundColor: "#eef6ff",
+    flex: 1,
     justifyContent: "center",
-    alignItems: "center",
   },
-  avatarText: {
-    color: "white",
-    fontSize: 16,
-    fontWeight: "bold",
-  },
-  statsRow: {
-    flexDirection: "row",
-    gap: 10,
-    paddingHorizontal: 16,
+  loadingText: {
+    color: "#64748b",
+    fontSize: 15,
+    fontWeight: "700",
     marginTop: 12,
   },
-  statCard: {
-    backgroundColor: "white",
-    borderRadius: 10,
-    padding: 16,
-    flex: 1,
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 3.84,
-    elevation: 2,
-    minHeight: 110,
+  listContent: {
+    padding: 18,
+    paddingBottom: 28,
   },
-  statDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    marginBottom: 18,
+  header: {
+    alignItems: "center",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 5,
+    paddingHorizontal:16,
   },
-  statValue: {
-    fontSize: 20,
-    fontWeight: "800",
-    color: "#111827",
+    searchInput: {
+    backgroundColor: "#ffffff",
+    borderColor: "#dbeafe",
+    borderRadius: 14,
+    borderWidth: 1,
+    color: "#0f172a",
+    fontSize: 15,
+    fontWeight: "700",
+    marginHorizontal: 16,
+    marginTop: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
   },
-  statLabel: {
+  eyebrow: {
+    color: "#2563eb",
     fontSize: 13,
-    color: "gray",
-    fontWeight: "600",
-    marginTop: 4,
+    fontWeight: "800",
+    marginBottom: 4,
+    textTransform: "uppercase",
+  },
+  title: {
+    color: "#0f172a",
+    fontSize: 28,
+    fontWeight: "800",
+    lineHeight: 34,
+  },
+  totalBadge: {
+    backgroundColor: "#dbeafe",
+    borderRadius: 99,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+  },
+  totalText: {
+    color: "#1d4ed8",
+    fontSize: 13,
+    fontWeight: "800",
   },
   card: {
-    backgroundColor: "white",
-    borderRadius: 10,
-    padding: 16,
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 3.84,
+    backgroundColor: "#ffffff",
+    borderRadius: 14,
     elevation: 2,
-    minHeight: 170,
-  },
-  cardHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  badge: {
-    backgroundColor: "#dcfce7",
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 80,
+    padding: 16,
+    shadowColor: "#0f172a",
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.07,
+    shadowRadius: 18,
+      width: 250,
+      height: 450,
 
   },
-  badgeText: {
-    color: "#15803d",
-    fontWeight: "800",
-    fontSize: 12,
+  productImage: {
+    backgroundColor: "#eff6ff",
+    borderRadius: 12,
+    height: 150,
+    marginBottom: 12,
+    width: "100%",
   },
-  cardTitle: {
-    fontSize: 13,
-    fontWeight: "bold",
-    color: "#2563eb",
-  },
-  cardSubtitle: {
-    fontSize: 22,
-    fontWeight: "bold",
-    marginTop: 7,
-  },
-  cardContentText: {
-    fontSize: 13,
-    color: "#64748b",
-    marginTop: 8,
-    fontWeight: "500",
-  }
-  , cardProgressContainer: {
-    height: 10,
-    backgroundColor: "#e5e7eb",
-    borderRadius: 99,
-    marginTop: 18,
-    overflow: "hidden",
-  },
-  cardProgressBar: {
-    height: "100%",
-    backgroundColor: "#2563eb",
-    width: "80%",
-    borderRadius: 99,
-  },
-  cardFooter: {
+  cardTop: {
+    alignItems: "center",
     flexDirection: "row",
     justifyContent: "space-between",
-    marginTop: 10,
+    marginBottom: 10,
   },
-  cardFooterText: {
-    fontSize: 13,
-    color: "#64748b",
-    fontWeight: "500",
-  },
-  cardFooterValue: {
-    fontSize: 13,
+  postNumber: {
     color: "#2563eb",
+    fontSize: 13,
     fontWeight: "800",
-  }
+  },
+  userId: {
+    backgroundColor: "#dbeafe",
+    borderRadius: 99,
+    color: "#1d4ed8",
+    fontSize: 12,
+    fontWeight: "800",
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  cardTitle: {
+    color: "#0f172a",
+    fontSize: 18,
+    fontWeight: "800",
+    lineHeight: 24,
+    textTransform: "capitalize",
+  },
+  cardBody: {
+    color: "#64748b",
+    fontSize: 14,
+    fontWeight: "500",
+    lineHeight: 21,
+    marginTop: 8,
+  },
+  priceRow: {
+    alignItems: "center",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: 14,
+  },
+  price: {
+    color: "#16a34a",
+    fontSize: 20,
+    fontWeight: "900",
+  },
+  rating: {
+    color: "#f97316",
+    fontSize: 13,
+    fontWeight: "800",
+  },
+  separator: {
+    height: 12,
+    width: 16,
+   },
+  emptyText: {
+    color: "#64748b",
+    fontSize: 16,
+    fontWeight: "800",
+    textAlign: "center",
+  },
+  footerText: {
+    color: "#64748b",
+    fontSize: 13,
+    fontWeight: "800",
+    paddingTop: 18,
+    textAlign: "center",
+  },
 });

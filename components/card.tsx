@@ -1,77 +1,36 @@
-import { StyleSheet, Text, View } from "react-native";
+import { PropsWithChildren } from "react";
+import { Platform, StyleSheet, View, ViewStyle } from "react-native";
+import { colors } from "@/theme/colors";
 
-interface CardProps {
-    postNumber?: number;
-    title?: string;
-    description?: string;
+type CardProps = PropsWithChildren<{
+  style?: ViewStyle;
+}>;
+
+export function Card({ children, style }: CardProps) {
+  return <View style={[styles.card, style]}>{children}</View>;
 }
 
-export const Card = ({ title, postNumber , description }: CardProps) => {
-
-
-    return (
-        <View style={styles.card}>
-            {
-                postNumber ? (<>
-                    <Text style={styles.postNumber}>{postNumber}</Text>
-                    <View>
-                        <Text style={styles.title}>{title || "No title"}</Text>
-                        <Text style={styles.description}>{description || "No description"}</Text>
-                    </View>
-                </>) : <>
-                    <View>
-                        <Text style={styles.title}>{ "No Data"}</Text>
-                    </View>
-                </>
-            }
-
-        </View>
-    )
-
-}
-
+export const softShadow = Platform.select({
+  ios: {
+    shadowColor: "#94A3B8",
+    shadowOffset: { width: 0, height: 14 },
+    shadowOpacity: 0.16,
+    shadowRadius: 28,
+  },
+  android: {
+    elevation: 5,
+  },
+  default: {
+    boxShadow: "0 14px 28px rgba(148, 163, 184, 0.16)",
+  },
+});
 
 const styles = StyleSheet.create({
-    card: {
-        backgroundColor: "white",
-        borderRadius: 10,
-        padding: 15,
-        shadowColor: "#000",
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 5,
-        elevation: 3,
-        marginTop: 10,
-        flexDirection: "row",
-    },
-    postNumber: {
-        fontSize: 18,
-        fontWeight: "bold",
-        marginRight: 10,
-        color: "blue",
-        backgroundColor: "lightblue",
-        width: 30,
-        height: 30,
-        borderRadius: 5,
-        textAlign: "center",
-        lineHeight: 30,
-
-    }
-    ,
-    title: {
-        fontSize: 18,
-        fontWeight: "bold",
-        color: "black",
-
-    },
-    description: {
-        fontSize: 14,
-        color: "gray",
-        fontWeight: "500",
-        marginTop: 5,
-
-    }
-})
-
-
-// export default Card;
+  card: {
+    backgroundColor: colors.card,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: "#FFFFFF",
+    ...softShadow,
+  },
+});
